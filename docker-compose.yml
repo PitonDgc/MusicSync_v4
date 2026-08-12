@@ -1,0 +1,36 @@
+services:
+  app:
+    build: .
+    container_name: musicsync
+    restart: unless-stopped
+    environment:
+      MUSIC_DB: /srv/musicsync/data/music.db
+      MUSIC_ROOT: /srv/musicsync/music
+      MUSIC_USERS: /srv/musicsync/users
+      MUSIC_THEMES: /srv/musicsync/data/themes.json
+      MUSIC_CONFIG: /srv/musicsync/data/config.json
+      MUSIC_ARTISTS: /srv/musicsync/data/artists
+      PORT: "8000"
+    volumes:
+      - /srv/musicsync/music:/srv/musicsync/music
+      - /srv/musicsync/data:/srv/musicsync/data
+      - /srv/musicsync/users:/srv/musicsync/users
+    expose:
+      - "8000"
+  caddy:
+    image: caddy:2
+    container_name: musicsync-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+volumes:
+  caddy_data:
+  caddy_config:

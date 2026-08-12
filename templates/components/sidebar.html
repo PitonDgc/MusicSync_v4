@@ -1,0 +1,60 @@
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">
+      <div class="logo-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg></div>
+      <div class="logo-text">
+        <div class="logo-name">Music Sync</div>
+        <div class="logo-sub" id="musicRootName">—</div>
+      </div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-item nav-upload" onclick="pickUploadFiles()" title="Загрузить аудиофайлы в библиотеку">
+      <span class="icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg></span><span>Загрузить</span>
+    </div>
+    <input type="file" id="uploadInput" accept="audio/*,.mp3,.flac,.m4a,.aac,.ogg,.opus,.wma,.wav,.webm" multiple style="display:none" onchange="uploadFiles(this)">
+    <div class="nav-section">
+      <div class="nav-section-title">Навигация</div>
+      <div class="nav-item active" data-view="library" onclick="switchView('library')">
+        <span class="icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg></span><span>Библиотека</span>
+      </div>
+      <div class="nav-item admin-only" data-view="selections" onclick="switchView('selections')">
+        <span class="icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 5.7L19.6 9.6l-5.7 1.9L12 17.2l-1.9-5.7-5.7-1.9 5.7-1.9L12 2zm6 12l1 3 3 1-3 1-1 3-1-3-3-1 3-1 1-3zm-9 0l.8 2.4 2.4.8-2.4.8L9 20.6l-.8-2.4-2.4-.8 2.4-.8L9 14z"/></svg></span><span>Подборки</span>
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-title">
+        <span>Плейлисты</span>
+        <button class="nav-add-btn" onclick="createPlaylist()" title="Создать плейлист"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg></button>
+      </div>
+      <div class="nav-item" data-view="playlists" onclick="switchView('playlists')">
+        <span class="icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg></span><span>Все плейлисты</span>
+      </div>
+      <div id="playlistNav"></div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-title">Инструменты</div>
+      <div class="nav-item" data-view="web" onclick="switchView('web')">
+        <span class="icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 21l-4.35-4.35A7.5 7.5 0 1 0 15.5 19l4.35 4.35L21 21zM5 11.5a6.5 6.5 0 1 1 13 0 6.5 6.5 0 0 1-13 0z"/></svg></span><span>Найти</span>
+      </div>
+      <div class="nav-item" data-view="dupes" onclick="switchView('dupes')">
+        <span class="icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></span><span>Дубликаты</span>
+      </div>
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="nav-item" onclick="openSettings()" title="Настройки">
+      <span class="icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></span><span>Настройки</span>
+    </div>
+    <div class="sidebar-account">
+      <div class="sidebar-account-user">
+        <div class="sidebar-account-name" id="accountName">—</div>
+        <div class="sidebar-account-role" id="accountRole"></div>
+      </div>
+      <button class="sidebar-account-logout" onclick="logout()" title="Выйти из аккаунта">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+      </button>
+    </div>
+  </div>
+</aside>

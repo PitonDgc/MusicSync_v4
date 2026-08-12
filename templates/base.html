@@ -1,0 +1,70 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Music Sync Player{% endblock %}</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%236d5dfc'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/styles.css?v={{ static_v.css|default('70') }}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<div class="app">
+  <div class="app-body">
+    {% block sidebar %}{% endblock %}
+    {% block main %}{% endblock %}
+    {% block panel %}{% endblock %}
+  </div>
+  {% block player %}{% endblock %}
+</div>
+
+{% block queue %}{% endblock %}
+{% block modals %}{% endblock %}
+
+<div class="loading-overlay" id="loading">
+  <div class="spinner"></div>
+</div>
+<div class="toast-container" id="toasts"></div>
+<div class="context-menu" id="contextMenu"></div>
+
+<div class="login-overlay hidden" id="loginOverlay">
+  <div class="login-card" id="authLoginCard">
+    <div class="login-logo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg></div>
+    <h1 class="login-title">Music Sync Player</h1>
+    <p class="login-subtitle">Войдите, чтобы слушать музыку</p>
+    <div class="login-error hidden" id="loginError"></div>
+    <input type="text" id="loginUsername" placeholder="Имя пользователя" autocomplete="username" spellcheck="false">
+    <input type="password" id="loginPassword" placeholder="Пароль" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="btn btn-primary login-btn" id="loginBtn" onclick="doLogin()">Войти</button>
+    <button class="login-switch-btn" onclick="switchAuthMode('register')">Нет аккаунта? <span>Зарегистрироваться</span></button>
+  </div>
+  <div class="login-card hidden" id="authRegisterCard">
+    <div class="login-logo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg></div>
+    <h1 class="login-title">Создать аккаунт</h1>
+    <p class="login-subtitle">Зарегистрируйтесь, чтобы слушать музыку</p>
+    <div class="login-error hidden" id="registerError"></div>
+    <input type="text" id="regUsername" placeholder="Имя пользователя" autocomplete="username" spellcheck="false">
+    <input type="password" id="regPassword" placeholder="Пароль" autocomplete="new-password">
+    <input type="password" id="regPassword2" placeholder="Повторите пароль" autocomplete="new-password" onkeydown="if(event.key==='Enter')doRegister()">
+    <p class="login-hint">Имя — 3–32 символа (буквы, цифры, точка, дефис, подчёркивание). Пароль — от 4 до 64 символов.</p>
+    <button class="btn btn-primary login-btn" id="registerBtn" onclick="doRegister()">Зарегистрироваться</button>
+    <button class="login-switch-btn" onclick="switchAuthMode('login')">Уже есть аккаунт? <span>Войти</span></button>
+  </div>
+</div>
+
+<script src="/static/js/virtualizer.js?v={{ static_v.virtualizer|default('70') }}"></script>
+<script src="/static/js/app.js?v={{ static_v.app|default('70') }}"></script>
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>
+
+
+
+
+
+
+

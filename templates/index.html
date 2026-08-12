@@ -1,0 +1,345 @@
+{% extends "base.html" %}
+
+{% block sidebar %}
+{% include 'components/sidebar.html' %}
+{% endblock %}
+
+{% block main %}
+<main class="main">
+  <header class="main-header">
+    <div class="search-box">
+      <span class="search-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></span>
+      <input type="text" id="searchInput" placeholder="Поиск треков, исполнителей, альбомов..." oninput="handleSearch(this.value)">
+      <button class="search-clear" id="searchClear" onclick="clearSearch()" title="Очистить" aria-label="Очистить"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+    </div>
+    <div class="header-stats">
+      <div class="stat-item">
+        <div class="stat-value" id="statTracks">0</div>
+        <div class="stat-label">Треков</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" id="statFolders">0</div>
+        <div class="stat-label">Плейлистов</div>
+      </div>
+    </div>
+    <button class="panel-toggle admin-only" id="rescanBtn" onclick="rescanLibrary()" title="Пересканировать библиотеку"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+    <button class="panel-toggle" id="panelToggle" onclick="toggleNowPanel()" title="Правая панель"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button>
+  </header>
+
+  <div class="content" id="content">
+    <!-- Library View -->
+    <div class="view active" id="view-library">
+      <h1 class="view-title"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>Библиотека</h1>
+      <p class="view-subtitle">Все ваши музыкальные треки</p>
+      <div class="sort-row">
+        <button class="sort-btn" data-sort="title" onclick="setLibrarySort('title')">По алфавиту</button>
+        <button class="sort-btn" data-sort="added" onclick="setLibrarySort('added')">Сначала новые</button>
+      </div>
+      <div class="track-list" id="libraryList"></div>
+    </div>
+
+    <!-- Search View -->
+    <div class="view" id="view-search">
+      <h1 class="view-title"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>Поиск</h1>
+      <p class="view-subtitle">Найдите любимые треки</p>
+      <div class="track-list" id="searchResults"></div>
+    </div>
+
+    <!-- Playlist View -->
+    <div class="view" id="view-playlist">
+      <div class="view-header-row">
+        <h1 class="view-title" id="playlistTitle"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>Плейлист</h1>
+        <button class="btn" id="deletePlaylistBtn" onclick="deleteCurrentPlaylist()" title="Удалить плейлист"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg> Удалить</button>
+      </div>
+      <p class="view-subtitle" id="playlistSubtitle"></p>
+      <div class="sort-row">
+        <button class="sort-btn" data-sort="title" onclick="setPlaylistSort('title')">По алфавиту</button>
+        <button class="sort-btn" data-sort="new" onclick="setPlaylistSort('new')">Новые</button>
+      </div>
+      <div class="track-list" id="playlistList"></div>
+    </div>
+
+    <!-- Playlists Grid View -->
+    <div class="view" id="view-playlists">
+      <h1 class="view-title"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>Плейлисты</h1>
+      <p class="view-subtitle">Все плейлисты: папки и созданные вами</p>
+      <div class="cards-grid" id="playlistsGrid"></div>
+    </div>
+
+    <!-- Artist View -->
+    <div class="view" id="view-artist">
+      <div class="artist-hero">
+        <div class="artist-avatar-wrap">
+          <div class="artist-avatar" id="artistAvatar"></div>
+          <button class="artist-edit-btn" id="artistEditBtn" onclick="openArtistEdit()" title="Редактировать исполнителя"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg></button>
+        </div>
+        <div class="artist-hero-info">
+          <h1 class="view-title" id="artistName"></h1>
+          <p class="view-subtitle" id="artistStats"></p>
+        </div>
+      </div>
+      <div class="artist-tabs">
+        <button class="artist-tab active" data-atab="tracks" onclick="artistTab('tracks')">Треки</button>
+        <button class="artist-tab" data-atab="albums" onclick="artistTab('albums')">Альбомы</button>
+      </div>
+      <div class="artist-body">
+        <div class="artist-pane" id="artistPaneTracks">
+          <div class="track-list" id="artistTrackList"></div>
+        </div>
+        <div class="artist-pane" id="artistPaneAlbums" style="display:none">
+          <div class="artist-album-grid" id="artistAlbumGrid"></div>
+        </div>
+        <div class="artist-pane" id="artistPaneAlbumDetail" style="display:none">
+          <div class="artist-detail-header">
+            <button class="back-arrow-btn" id="artistAlbumBackBtn" onclick="artistBackToAlbums()" title="Назад к альбомам"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.42-1.41L7.83 13H20v-2z"/></svg></button>
+            <h2 class="view-title" id="artistAlbumDetailTitle"></h2>
+          </div>
+          <div class="track-list" id="artistAlbumTracks"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Web Search View -->
+    <div class="view" id="view-web">
+      <h1 class="view-title"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 21l-4.35-4.35A7.5 7.5 0 1 0 15.5 19l4.35 4.35L21 21zM5 11.5a6.5 6.5 0 1 1 13 0 6.5 6.5 0 0 1-13 0z"/></svg>Найти</h1>
+      <p class="view-subtitle">Поиск треков в интернете и скачивание полных версий</p>
+      <div class="web-search-row">
+        <input type="text" id="webSearchInput" placeholder="Название трека, исполнитель..." onkeydown="if(event.key==='Enter')webSearch()">
+        <button class="btn btn-primary" onclick="webSearch()">Найти</button>
+      </div>
+      <div class="web-results" id="webResults"></div>
+    </div>
+
+    <!-- Duplicates View -->
+    <div class="view" id="view-dupes">
+      <h1 class="view-title"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>Дубликаты</h1>
+      <p class="view-subtitle">Копии треков, которые можно переместить в «Корзину»</p>
+      <div class="dupes-list" id="dupesList"></div>
+    </div>
+
+    <!-- Selections View -->
+    <div class="view" id="view-selections">
+      <div class="view-header-row">
+        <h1 class="view-title"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 5.7L19.6 9.6l-5.7 1.9L12 17.2l-1.9-5.7-5.7-1.9 5.7-1.9L12 2zm6 12l1 3 3 1-3 1-1 3-1-3-3-1 3-1 1-3zm-9 0l.8 2.4 2.4.8-2.4.8L9 20.6l-.8-2.4-2.4-.8 2.4-.8L9 14z"/></svg>Подборки</h1>
+      </div>
+      <div class="sel-days" id="selDaysBar"></div>
+      <div class="sel-tabs">
+        <button class="sel-tab active" data-sel-tab="tracks" onclick="selTab('tracks')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg> Треки</button>
+        <button class="sel-tab" data-sel-tab="albums" onclick="selTab('albums')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 16.5c-3.59 0-6.5-2.91-6.5-6.5S8.41 5.5 12 5.5 18.5 8.41 18.5 12 15.59 18.5 12 18.5zm0-4.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg> Альбом</button>
+        <button class="sel-tab" data-sel-tab="artists" onclick="selTab('artists')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg> Исполнитель</button>
+      </div>
+      <div class="sel-pane active" id="selTracksPane"></div>
+      <div class="sel-pane" id="selAlbumsPane"></div>
+      <div class="sel-pane" id="selArtistsPane"></div>
+    </div>
+  </div>
+</main>
+{% endblock %}
+
+{% block panel %}
+{% include 'components/panel.html' %}
+{% endblock %}
+
+{% block player %}
+{% include 'components/player.html' %}
+{% endblock %}
+
+{% block queue %}
+{% include 'components/queue.html' %}
+{% endblock %}
+
+{% block modals %}
+<!-- SETTINGS MODAL -->
+<div class="modal-overlay hidden" id="settingsModal" onclick="closeSettings(event)">
+  <div class="modal settings-modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <span class="modal-title">Настройки</span>
+      <button class="ctrl-btn" onclick="closeSettings()" title="Закрыть" aria-label="Закрыть"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+    </div>
+    <div class="settings-tabs">
+      <button class="settings-tab admin-only" id="settingsTabFolder" onclick="switchSettingsTab('folder')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg> Папка с музыкой</button>
+      <button class="settings-tab" id="settingsTabSelections" onclick="switchSettingsTab('selections')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3l.8 2.2L22 6l-2.2.8L19 9l-.8-2.2L16 6l2.2-.8L19 3zM10 5l1.6 4.4L16 11l-4.4 1.6L10 17l-1.6-4.4L4 11l4.4-1.6L10 5zm9 10l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg> Подборки</button>
+      <button class="settings-tab" id="settingsTabThemes" onclick="switchSettingsTab('themes')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 8 6.5 8 8 8.67 8 9.5 7.33 11 6.5 11zm3-4C8.67 7 8 6.33 8 5.5S8.67 4 9.5 4s1.5.67 1.5 1.5S10.33 7 9.5 7zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 4 14.5 4s1.5.67 1.5 1.5S15.33 7 14.5 7zm3 4c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg> Темы</button>
+    </div>
+    <div class="modal-body">
+      <div class="settings-tab-page" id="settingsPageFolder">
+        <div class="settings-section">
+          <div class="settings-label">Папка с музыкой</div>
+          <div class="settings-hint">Главный источник треков. Её подпапки становятся плейлистами.</div>
+          <div class="settings-path" id="settingsPath">&mdash;</div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-label">Выбрать папку</div>
+          <div class="settings-hint">Перейдите к нужной папке и нажмите «Выбрать эту папку».</div>
+          <div class="browser">
+            <div class="browser-toolbar">
+              <button class="btn btn-sm" id="browserUp" onclick="browserUp()" title="На уровень выше"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 12l1.41 1.41L11 7.83V20h2V7.83l5.58 5.59L20 12l-8-8-8 8z"/></svg> Вверх</button>
+              <div class="browser-path" id="folderBrowserPath">Компьютер</div>
+            </div>
+            <div class="browser-list" id="folderBrowserList"></div>
+          </div>
+          <button class="btn btn-primary browser-select" onclick="selectBrowsedFolder()">Выбрать эту папку</button>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-label">Указать путь вручную</div>
+          <div class="settings-hint">Введите полный путь к папке, например: C:\Music\Rock</div>
+          <div class="settings-row">
+            <input type="text" id="settingsPathInput" placeholder="C:\Music\Rock">
+            <button class="btn btn-primary" onclick="saveMusicFolder()">Сохранить</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-tab-page hidden" id="settingsPageSelections">
+        <div id="selStatusPanel"></div>
+      </div>
+
+      <div class="settings-tab-page hidden" id="settingsPageThemes">
+        <div class="theme-actions">
+          <button class="btn btn-primary btn-sm" onclick="createTheme()"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg> Создать тему</button>
+          <button class="btn btn-sm" onclick="exportThemes()" title="Скачать themes.json"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 16l-5-5h3V4h4v7h3l-5 5zm-8 3h16v2H4v-2z"/></svg> Экспорт</button>
+          <label class="btn btn-sm" title="Загрузить themes.json"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 8l-5 5h3v7h4v-7h3l-5-5zm-8 3H2v2h2v-2zm0-4H2v2h2V7zm0-4H2v2h2V3zm4 0H6v2h2V3zm4 0h-2v2h2V3zm4 0h-2v2h2V3z"/></svg> Импорт<input type="file" accept=".json,application/json" style="display:none" onchange="importThemes(this)"></label>
+        </div>
+        <div class="theme-list" id="themeList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LYRICS MODAL -->
+<div class="modal-overlay hidden" id="lyricsModal" onclick="closeLyricsModal(event)">
+  <div class="modal modal-lg lyrics-modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="lm-header">
+        <div class="lm-header-title">Текст песни</div>
+        <div class="lm-track" id="lmTrack"></div>
+      </div>
+      <button class="ctrl-btn" onclick="closeLyricsModal()" title="Закрыть"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="lm-layout" id="lmLayout">
+
+        <div class="settings-section lm-col lm-col-variants">
+          <div class="lm-col-head">
+            <div class="settings-label">Варианты</div>
+            <span class="lm-badge" id="lmVariantCount"></span>
+          </div>
+          <div class="settings-hint">Поиск вернёт до 3 вариантов — выберите нужный</div>
+          <button class="btn btn-primary lm-search-btn" id="lmSearchBtn" onclick="searchLyricsVariants()"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 21l-4.35-4.35A7.5 7.5 0 1 0 15.5 19l4.35 4.35L21 21zM5 11.5a6.5 6.5 0 1 1 13 0 6.5 6.5 0 0 1-13 0z"/></svg> Найти текст в интернете</button>
+          <div class="lm-variants" id="lmVariants"></div>
+        </div>
+
+        <div class="settings-section lm-col lm-col-editor">
+          <div class="lm-col-head">
+            <div class="settings-label">Редактор</div>
+            <span class="lm-status" id="lmEditorStatus"></span>
+          </div>
+          <div class="settings-hint">Синхронизированный LRC с таймингами [мм:сс.сс] или обычный текст</div>
+          <div class="lm-code" id="lmCode">
+            <div class="lm-code-mirror" id="lmCodeMirror" aria-hidden="true"></div>
+            <textarea id="lmText" class="lm-text" rows="14" spellcheck="false" placeholder="Текст песни или LRC с таймингами..."></textarea>
+          </div>
+          <div class="lm-editor-meta">
+            <span class="settings-hint">Ctrl+Enter — сохранить · Esc — закрыть</span>
+            <span class="lm-count" id="lmCount"></span>
+          </div>
+          <div class="web-lyrics-actions">
+            <button class="btn" onclick="closeLyricsModal()">Отмена</button>
+            <button class="btn btn-primary" onclick="saveLyricsModal()">Сохранить текст</button>
+          </div>
+        </div>
+
+        <div class="settings-section lm-col lm-col-sync" id="lmSync">
+          <div class="lm-col-head">
+            <div class="settings-label">Сдвиг синхронизации</div>
+            <span class="lm-badge lm-badge-accent" id="lmSyncBadge"></span>
+          </div>
+          <div class="settings-hint">Если версия трека отличается по таймингу — сдвиньте все тайминги</div>
+          <div class="lm-shift-row">
+            <button class="btn lm-shift-btn" onclick="shiftLyrics(-1)" title="На 1 секунду назад">−1 с</button>
+            <button class="btn lm-shift-btn" onclick="shiftLyrics(-0.1)" title="На 0,1 секунды назад">−0,1</button>
+            <span class="lm-shift-val" id="lmShiftVal">0,0 с</span>
+            <button class="btn lm-shift-btn" onclick="shiftLyrics(0.1)" title="На 0,1 секунды вперёд">+0,1</button>
+            <button class="btn lm-shift-btn" onclick="shiftLyrics(1)" title="На 1 секунду вперёд">+1 с</button>
+            <button class="btn lm-shift-reset" onclick="resetLyricsShift()">Сброс</button>
+          </div>
+          <div class="lm-preview" id="lmPreview"></div>
+        </div>
+
+      </div>
+    </div>
+    <div class="lm-player">
+      <button class="ctrl-btn lm-play-btn" onclick="togglePlay()" title="Воспроизвести / пауза" id="lmPlayBtn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+      <span class="lm-time" id="lmCurTime">0:00</span>
+      <div class="progress-bar" id="lmProgressBar">
+        <div class="progress-fill" id="lmProgressFill"></div>
+        <div class="seek-tip" id="lmSeekTip"></div>
+      </div>
+      <span class="lm-time" id="lmDurTime">0:00</span>
+      <span class="lm-spacer" aria-hidden="true"></span>
+    </div>
+    <div class="lm-resize" id="lmResize" title="Изменить размер"></div>
+  </div>
+</div>
+
+<!-- ARTIST EDIT MODAL -->
+<div class="modal-overlay hidden" id="artistEditModal" onclick="closeArtistEdit(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <span class="modal-title">Редактировать исполнителя</span>
+      <button class="ctrl-btn" onclick="closeArtistEdit()"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="settings-section">
+        <div class="settings-label">Имя исполнителя</div>
+        <div class="settings-row">
+          <input type="text" id="artistEditName" placeholder="Новое имя">
+          <button class="btn btn-primary" onclick="renameArtistSubmit()">Переименовать</button>
+        </div>
+        <div class="settings-hint">Имя перезапишется в тегах всех файлов этого исполнителя.</div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-label">Аватарка</div>
+        <div class="artist-avatar-preview" id="artistAvatarPreview"></div>
+        <div class="meta-search-row">
+          <input type="text" id="artistAvatarQuery" placeholder="Поиск аватарок...">
+          <button class="btn btn-primary" onclick="searchArtistAvatars()">Найти аватарки</button>
+        </div>
+        <div id="artistAvatarResults" class="cover-results"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PLAYLIST DELETE MODAL -->
+<div class="modal-overlay hidden" id="playlistDeleteModal">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <span class="modal-title" id="playlistDeleteTitle">Удалить плейлист</span>
+      <button class="ctrl-btn" onclick="closePlaylistDelete()"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="settings-section">
+        <div class="settings-hint" id="playlistDeleteHint">Треки останутся в библиотеке.</div>
+        <div class="settings-row" id="playlistDeleteFileOptions" style="flex-direction:column;align-items:stretch;gap:8px;margin-top:8px;">
+          <label style="display:flex;gap:8px;align-items:center;">
+            <input type="radio" name="playlistDeleteMode" value="only" checked>
+            <span>Только плейлист — файлы переедут в корень библиотеки, папка удалится</span>
+          </label>
+          <label style="display:flex;gap:8px;align-items:center;">
+            <input type="radio" name="playlistDeleteMode" value="with_tracks">
+            <span>Вместе с треками — файлы переместятся в Корзину</span>
+          </label>
+        </div>
+      </div>
+      <div class="settings-row" style="justify-content:flex-end;gap:8px;">
+        <button class="btn" onclick="closePlaylistDelete()">Отмена</button>
+        <button class="btn btn-danger" id="playlistDeleteConfirmBtn" onclick="submitPlaylistDelete()">Удалить плейлист</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

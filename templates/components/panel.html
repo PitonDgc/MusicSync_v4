@@ -1,0 +1,79 @@
+<!-- NOW PLAYING PANEL -->
+<aside class="now-panel" id="nowPanel">
+  <div class="now-panel-inner">
+    <div class="now-header">
+      <div class="now-cover" id="nowPanelCover"></div>
+      <div class="now-meta">
+        <div class="now-title" id="nowPanelTitle">Не выбран</div>
+        <div class="now-artist" id="nowPanelArtist">Выберите трек</div>
+      </div>
+      <button class="ctrl-btn" onclick="toggleNowPanel()" title="Свернуть панель"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+    </div>
+    <div class="now-tabs" id="nowTabs">
+      <button class="now-tab-btn active" data-tab="lyrics" onclick="switchNowTab('lyrics')">Текст</button>
+      <button class="now-tab-btn" data-tab="album" onclick="switchNowTab('album')">Альбом</button>
+      <button class="now-tab-btn" data-tab="artist" onclick="switchNowTab('artist')">Артист</button>
+      <button class="now-tab-btn" data-tab="recs" onclick="switchNowTab('recs')">Рекомендации</button>
+      <button class="now-tab-btn now-tab-meta" data-tab="meta" onclick="switchNowTab('meta')" title="Метаданные"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.41 11.58l-9-9C12.05 2.22 11.55 2 11 2H4c-1.1 0-2 .9-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58.55 0 1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41 0-.55-.23-1.06-.59-1.42zM5.5 7C4.67 7 4 6.33 4 5.5S4.67 4 5.5 4 7 4.67 7 5.5 6.33 7 5.5 7z"/></svg></button>
+    </div>
+    <div class="now-content">
+      <div class="now-tab active" id="tab-lyrics">
+          <div class="lyrics-corner" id="lyricsCorner">
+            <div class="lyrics-corner-panel">
+              <div class="lyrics-corner-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              </div>
+              <div class="lyrics-corner-btns">
+                <button class="lyrics-corner-btn" id="lyricsEditBtn" onclick="openLyricsModal(false)" title="Редактировать текст"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg></button>
+                <button class="lyrics-corner-btn" onclick="copyLyrics()" title="Копировать текст песни"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button>
+              </div>
+            </div>
+          </div>
+        <div class="lyrics-head">
+          <div class="lyrics-toolbar" id="lyricsToolbar"></div>
+        </div>
+        <div class="lyrics-body">
+          <div class="lyrics-empty" id="lyricsText">Выберите трек, чтобы увидеть текст</div>
+          <div class="lyrics-under" id="lyricsUnder"></div>
+        </div>
+      </div>
+      <div class="now-tab" id="tab-album"></div>
+      <div class="now-tab" id="tab-artist"></div>
+      <div class="now-tab" id="tab-recs"></div>
+      <div class="now-tab" id="tab-meta">
+        <div class="meta-fields">
+          <label>Название<input id="metaTitle"></label>
+          <div class="meta-row-2">
+            <label>Исполнитель<input id="metaArtist"></label>
+            <label>Альбом<input id="metaAlbum"></label>
+          </div>
+          <div class="meta-row-2">
+            <label>Жанр<input id="metaGenre" placeholder="не обязательно"></label>
+            <label>Год<input id="metaYear" type="number" placeholder="не обязательно"></label>
+          </div>
+          <div class="meta-quality" id="metaQuality"></div>
+        </div>
+        <div class="meta-search-row">
+          <input id="metaQuery" placeholder="Поисковый запрос...">
+          <button class="btn" onclick="autoMetaQuery()" title="Собрать из названия файла"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 5v11l4.5-4.5 1.42 1.42L12 19.84l-6.92-6.92L6.5 11.5 11 16V5h2z"/></svg></button>
+          <button class="btn btn-primary" onclick="loadMetaCandidates()">Найти в сети</button>
+        </div>
+        <div id="metaResults" class="meta-results"></div>
+
+        <div class="meta-section-divider"></div>
+
+        <div class="meta-search-row">
+          <input id="coverQuery" placeholder="Поиск обложки...">
+          <button class="btn" onclick="autoCoverQuery()" title="Собрать из альбома/исполнителя"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 5v11l4.5-4.5 1.42 1.42L12 19.84l-6.92-6.92L6.5 11.5 11 16V5h2z"/></svg></button>
+          <button class="btn btn-primary" onclick="loadCoverCandidates()">Найти обложки</button>
+        </div>
+        <div id="coverResults" class="cover-results"></div>
+
+        <div class="meta-actions">
+          <button class="btn btn-primary meta-apply" id="coverApplyBtn" onclick="applyCover()" style="display:none">Установить обложку</button>
+          <button class="btn btn-primary meta-apply" id="metaApplyBtn" onclick="applyMetaCandidate()">Сохранить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</aside>

@@ -1,0 +1,9 @@
+{
+	servers {
+		protocols h1 h2
+	}
+}
+
+musicsync.duckdns.org {
+    reverse_proxy app:8000
+}
